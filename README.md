@@ -1,54 +1,52 @@
-<h1>Daily Email Automation</h1>
+# Daily Email Automation (PowerShell + Task Scheduler)
 
- 
-<h2>Description</h2>
-This repository contains a PowerShell script designed to automate the sending of a daily email message using Windows 10, an email server (in this example, Gmail), and Task Scheduler. The script generates a daily report and sends it via email, providing a simple template for automating routine email notifications.
-<br />
+A small Windows automation project: a PowerShell script that sends a daily report email through Gmail, run on a schedule by Task Scheduler. The Gmail app password is stored as an encrypted file, so it never appears in the script itself.
 
+## What it does
 
-<h2>Languages and Utilities Used</h2>
+1. `Save-GmailAppPassword.ps1` asks for a Gmail app password once and saves it as an encrypted file.
+2. `Send-DailyReport.ps1` reads that file, signs in to Gmail's SMTP server (port 587, TLS) and sends the report email.
+3. Task Scheduler runs `Send-DailyReport.ps1` every day.
 
-- <b>PowerShell</b> 
+## Tools used
 
+- PowerShell (Windows PowerShell 5.1)
+- Windows 10, Task Scheduler
+- Gmail SMTP with a Google app password (requires 2-Step Verification on the Google account)
 
-<h2>Environments Used </h2>
+## How to run it
 
-- <b>Windows 10</b>
-- <b>Email Server</b>
-- <b>Task Scheduler</b>
+1. Turn on 2-Step Verification for the Google account, then create an app password in Google Account > Security.
+2. Run `Save-GmailAppPassword.ps1` and paste the app password when asked.
+3. Edit the addresses at the top of `Send-DailyReport.ps1`, then run it once to test.
+4. In Task Scheduler, create a basic task with a daily trigger and this action:
+   - Program: `powershell.exe`
+   - Arguments: `-ExecutionPolicy Bypass -File "C:\path\to\Send-DailyReport.ps1"`
 
+## Walkthrough screenshots
 
-<h2>Program walk-through:</h2>
+Creating the Google app password (the password itself is blacked out):
+<p align="center"><img src="https://imgur.com/Frqzn01.png" width="80%" alt="Google Account security page after creating an app password"/></p>
 
-<p align="center">
-Prepare your script: <br/>
-<img src="https://imgur.com/UkSVZ6y.png" height="80%" width="80%" alt="Active-Directory-Home-Lab"/>
-<br />
-<br />
-Generate an app password for email and save it to text document: <br/>
-<img src="https://imgur.com/Frqzn01.png" height="80%" width="80%" alt="Active-Directory-Home-Lab"/>
-<br />
-<br />
-Securely store email app password: <br/>
-<img src="https://imgur.com/Mfrj0ni.png" height="80%" width="80%" alt="Active-Directory-Home-Lab"/>
-<br />
-<br />
-Update script with email app password: <br/>
-<img src="https://imgur.com/Q7ePLDV.png" height="80%" width="80%" alt="Active-Directory-Home-Lab"/>
-<br />
-<br />
-Execute the script: <br/>
-<img src="https://imgur.com/GP8Kynw.png" height="80%" width="80%" alt="Active-Directory-Home-Lab"/>
-<br />
-<br />
-Schedule the script with Task Scheduler: <br/>
-<img src="https://imgur.com/Frqzn01.png" height="80%" width="80%" alt="Active-Directory-Home-Lab"/>
-<br />
-<br />
-<img src="https://imgur.com/Frqzn01.png" height="80%" width="80%" alt="Active-Directory-Home-Lab"/>
-<br />
-<br />
-<img src="https://imgur.com/Frqzn01.png" height="80%" width="80%" alt="Active-Directory-Home-Lab"/>
-<br />
-<br />
+Saving the app password as an encrypted file:
+<p align="center"><img src="https://imgur.com/Mfrj0ni.png" width="80%" alt="PowerShell code that saves the app password as an encrypted string"/></p>
 
+The email script:
+<p align="center"><img src="https://imgur.com/Q7ePLDV.png" width="80%" alt="Daily report email script in Notepad"/></p>
+
+Running the script in PowerShell ISE:
+<p align="center"><img src="https://imgur.com/UkSVZ6y.png" width="80%" alt="Running the email script in PowerShell ISE"/></p>
+
+The report arriving in Gmail:
+<p align="center"><img src="https://imgur.com/GP8Kynw.png" width="80%" alt="Daily Report email received in the Gmail inbox"/></p>
+
+## What I learned
+
+- Why an app password (not the account password) is used for SMTP sign-in
+- Keeping secrets out of scripts with `ConvertFrom-SecureString` / `ConvertTo-SecureString`
+- Running PowerShell scripts on a schedule with Task Scheduler
+
+## Notes
+
+- The screenshots show my first version, which encrypted the password with a fixed key. The scripts in this repo use Windows DPAPI instead (no key in the script), so only the same Windows user on the same computer can decrypt the file.
+- `Send-MailMessage` still works in Windows PowerShell but Microsoft marks it obsolete. A next step would be rewriting it with a supported mail library.
